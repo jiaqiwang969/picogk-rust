@@ -4,6 +4,7 @@ members = [
     "crates/picogk",
     "crates/shapekernel",
     "crates/lattice-library",
+    "crates/quasi-crystals",
     "crates/demo",
 ]
 

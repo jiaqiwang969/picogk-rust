@@ -2,6 +2,8 @@ use std::path::PathBuf;
 
 use nalgebra::Vector3;
 
+mod quasi_crystal_examples;
+
 struct RunContext {
     output_dir: PathBuf,
     voxel_size_mm: f32,
@@ -24,10 +26,18 @@ struct Task {
 }
 
 fn workspace_root() -> PathBuf {
-    // `CARGO_MANIFEST_DIR` points to `.../shapekernel`.
+    // `CARGO_MANIFEST_DIR` points to `.../crates/demo`.
+    // We treat `.../crates` as the workspace root for locating crate folders.
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
-        .expect("shapekernel has a parent directory")
+        .expect("demo crate has a parent directory")
+        .to_path_buf()
+}
+
+fn repo_root() -> PathBuf {
+    workspace_root()
+        .parent()
+        .expect("crates has a parent directory")
         .to_path_buf()
 }
 
@@ -128,6 +138,37 @@ fn tasks() -> Vec<Task> {
             kind: TaskKind::Viewer,
             default_voxel_size_mm: 0.5,
             run: sk_viewer_preview_showcase,
+        },
+        // Quasi-crystals (viewer)
+        Task {
+            name: "penrose_pattern_showcase",
+            kind: TaskKind::Viewer,
+            default_voxel_size_mm: 0.5,
+            run: quasi_crystal_examples::qc_penrose_pattern_showcase,
+        },
+        Task {
+            name: "introduce_quasi_tiles",
+            kind: TaskKind::Viewer,
+            default_voxel_size_mm: 0.5,
+            run: quasi_crystal_examples::qc_introduce_quasi_tiles_task,
+        },
+        Task {
+            name: "crystal_from_face",
+            kind: TaskKind::Viewer,
+            default_voxel_size_mm: 0.5,
+            run: quasi_crystal_examples::qc_crystal_from_face_task,
+        },
+        Task {
+            name: "crystal_from_tile",
+            kind: TaskKind::Viewer,
+            default_voxel_size_mm: 0.5,
+            run: quasi_crystal_examples::qc_crystal_from_tile_task,
+        },
+        Task {
+            name: "wireframe_from_crystal",
+            kind: TaskKind::Viewer,
+            default_voxel_size_mm: 0.5,
+            run: quasi_crystal_examples::qc_wireframe_from_crystal_task,
         },
         // LatticeLibrary
         Task {
@@ -545,11 +586,8 @@ fn sk_viewer_preview_showcase(ctx: &RunContext) -> picogk::Result<()> {
         .and_then(|s| s.parse().ok())
         .unwrap_or(3.0);
 
-    let root = workspace_root();
-    let lights_file = root
-        .join("PicoGK")
-        .join("ViewerEnvironment")
-        .join("PicoGKDefaultEnv.zip");
+    let root = repo_root();
+    let lights_file = root.join("ViewerEnvironment").join("PicoGKDefaultEnv.zip");
 
     let log_dir = ctx.output_dir.join("viewer");
     std::fs::create_dir_all(&log_dir)?;
@@ -609,6 +647,44 @@ fn sk_viewer_preview_showcase(ctx: &RunContext) -> picogk::Result<()> {
         },
         Some(&log_dir_str),
         Some("shapekernel_viewer.log"),
+        Some(&root_str),
+        Some(&lights_str),
+        !keep_open,
+    )
+}
+
+fn run_viewer_task(
+    ctx: &RunContext,
+    log_subdir: &str,
+    log_file_name: &str,
+    task: impl FnOnce() + Send + 'static,
+) -> picogk::Result<()> {
+    let keep_open = std::env::args().any(|a| a == "--keep-open");
+    let wait_secs: f32 = std::env::var("SHAPE_KERNEL_VIEWER_WAIT_SECS")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(3.0);
+
+    let root = repo_root();
+    let lights_file = root.join("ViewerEnvironment").join("PicoGKDefaultEnv.zip");
+
+    let log_dir = ctx.output_dir.join("viewer").join(log_subdir);
+    std::fs::create_dir_all(&log_dir)?;
+
+    let log_dir_str = log_dir.to_string_lossy().to_string();
+    let root_str = root.to_string_lossy().to_string();
+    let lights_str = lights_file.to_string_lossy().to_string();
+
+    picogk::Library::go(
+        ctx.voxel_size_mm,
+        move || {
+            task();
+            if !keep_open {
+                shapekernel::uf::wait(wait_secs);
+            }
+        },
+        Some(&log_dir_str),
+        Some(log_file_name),
         Some(&root_str),
         Some(&lights_str),
         !keep_open,

@@ -14,8 +14,14 @@ path = "src/main.rs"
 picogk = { version = "1.7.7", path = "../picogk" }
 shapekernel = { version = "0.1.0", path = "../shapekernel" }
 lattice_library = { package = "lattice-library", version = "0.1.0", path = "../lattice-library" }
+quasi_crystals = { package = "quasi-crystals", version = "0.1.0", path = "../quasi-crystals" }
 nalgebra = "0.33"
 
 [features]
 default = []
-no-native = ["picogk/no-native", "shapekernel/no-native", "lattice_library/no-native"]
+no-native = [
+    "picogk/no-native",
+    "shapekernel/no-native",
+    "lattice_library/no-native",
+    "quasi_crystals/no-native",
+]

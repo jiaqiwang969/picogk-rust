@@ -1,0 +1,20 @@
+[package]
+name = "quasi-crystals"
+version = "0.1.0"
+edition = "2021"
+authors = ["LEAP 71 <info@leap71.com>"]
+description = "Rust port of LEAP71_QuasiCrystals (Penrose patterns + quasi-crystals) built on top of ShapeKernel and PicoGK"
+license = "Apache-2.0"
+readme = "README.md"
+homepage = "https://leap71.com/shapekernel"
+repository = "https://github.com/jiaqiwang969/picogk-rust"
+
+[dependencies]
+shapekernel = { version = "0.1.0", path = "../shapekernel" }
+picogk = { version = "1.7.7", path = "../picogk" }
+nalgebra = "0.33"
+
+[features]
+default = []
+no-native = ["picogk/no-native", "shapekernel/no-native"]
+
