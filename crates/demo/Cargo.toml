@@ -1,0 +1,21 @@
+[package]
+name = "picogk-demo"
+version = "0.1.0"
+edition = "2021"
+authors = ["LEAP 71 <info@leap71.com>"]
+description = "Demo runner for PicoGK, ShapeKernel and LatticeLibrary"
+license = "Apache-2.0"
+
+[[bin]]
+name = "picogk-demo"
+path = "src/main.rs"
+
+[dependencies]
+picogk = { version = "1.7.7", path = "../picogk" }
+shapekernel = { version = "0.1.0", path = "../shapekernel" }
+lattice_library = { package = "lattice-library", version = "0.1.0", path = "../lattice-library" }
+nalgebra = "0.33"
+
+[features]
+default = []
+no-native = ["picogk/no-native", "shapekernel/no-native", "lattice_library/no-native"]
