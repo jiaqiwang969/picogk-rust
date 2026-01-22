@@ -17,19 +17,19 @@
 
 ## 2) 当前完成度（以清单为准）
 
-仓库内的实现覆盖以 `FEATURE_CHECKLIST.md` 为准：`picogk-rs/FEATURE_CHECKLIST.md`。
+仓库内的实现覆盖以 `FEATURE_CHECKLIST.md` 为准：`doc/FEATURE_CHECKLIST.md`。
 
 额外说明：
 - Rust 侧 `Voxels/ScalarField/VectorField` 不再实现 `Clone`（避免隐藏的 panic）；请使用 `duplicate()` / `try_clone()`
 - Mesh ABI 已复核并修正为 `Vector3f*`（与 C# `in/ref Vector3` 对齐）
-- 已新增 C# public API 的反射 dump：`picogk-rs/CSHARP_PUBLIC_API.md`，并新增 FFI 符号覆盖回归测试：`picogk-rs/tests/ffi_symbol_parity_test.rs`
+- 已新增 C# public API 的反射 dump：`doc/CSHARP_PUBLIC_API.md`，并新增 FFI 符号覆盖回归测试：`tests/ffi_symbol_parity_test.rs`
 
 ---
 
 ## 3) C# 示例对照验证（已落地）
 
 已新增一个 **opt-in**（`#[ignore]`）的对照测试：
-- `picogk-rs/tests/csharp_advanced_examples_parity.rs`
+- `tests/csharp_advanced_examples_parity.rs`
 
 对照策略：
 - 二进制 STL 的 **顶点/attribute 字节**必须一致
@@ -37,13 +37,14 @@
 
 运行方式：
 ```bash
-cd picogk-rs
+cd PicoGK
 cargo test --test csharp_advanced_examples_parity -- --ignored
 ```
 
 如需在 macOS 上重新生成 C# 基线 STL（本仓库 `native/osx-arm64`）：
 ```bash
-PICOGK_TEST_OUTPUT_DIR=picogk-rs/target/csharp_advanced_examples_baseline \
+cd PicoGK
+PICOGK_TEST_OUTPUT_DIR=target/csharp_advanced_examples_baseline \
   dotnet run --project PicoGK_Test -c Release
 ```
 
@@ -72,5 +73,5 @@ Linux 不自带预编译原生库：可设置 `PICOGK_LIB_DIR` 指向 `.so`，�
 ## 5) 已知风险/待定稿项
 
 - **线程安全/重入契约**：部分 `unsafe impl Send/Sync` 的正确性依赖原生库是否可并发调用；回调桥接使用全局指针并假设同步回调  
-  建议阅读：`picogk-rs/SAFETY.md`
+  建议阅读：`doc/SAFETY.md`
 - **文档收敛**：仓库内仍保留部分早期“验证/报告”文档，已在文件顶部标注过期或阶段性说明（以免误导）

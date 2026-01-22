@@ -168,7 +168,12 @@ impl Voxels {
         Ok(vox)
     }
 
-    /// Create from implicit function using its bounds
+    /// Create from an implicit signed distance function using its bounds.
+    ///
+    /// Threading: implicit rendering uses a process-global callback trampoline into Rust.
+    /// Calls are serialized by the crate's global FFI lock. Re-entrant implicit rendering
+    /// (e.g. triggering another implicit render from inside `Implicit::signed_distance`) is
+    /// rejected with an error.
     pub fn from_implicit(implicit: &dyn Implicit) -> Result<Self> {
         let bounds = implicit
             .bounds()
@@ -176,7 +181,7 @@ impl Voxels {
         Self::from_implicit_with_bounds(implicit, bounds)
     }
 
-    /// Create from implicit function and explicit bounds
+    /// Create from an implicit signed distance function and explicit bounds.
     pub fn from_implicit_with_bounds(
         implicit: &dyn Implicit,
         bounds: crate::BBox3,
@@ -741,6 +746,27 @@ impl Voxels {
         CliIo::write_slices_to_cli_file(&stack, path, format, None, None)
     }
 
+    /// Save the voxel field to a .cli file with C#-style default parameters.
+    ///
+    /// Defaults:
+    /// - `layer_height_mm`: `Library::voxel_size_mm()` (matches the voxelization resolution)
+    /// - `format`: `CliFormat::UseEmptyFirstLayer`
+    /// - `use_abs_xy_origin`: `false`
+    pub fn save_cli_file_default<P: AsRef<std::path::Path>>(&self, path: P) -> Result<()> {
+        let layer_height_mm = crate::Library::voxel_size_mm();
+        if layer_height_mm <= 0.0 {
+            return Err(Error::InvalidParameter(
+                "Library must be initialized before saving CLI".to_string(),
+            ));
+        }
+        self.save_cli_file(path, layer_height_mm, CliFormat::UseEmptyFirstLayer, false)
+    }
+
+    /// C#-style alias for `save_cli_file_default`.
+    pub fn save_to_cli_file_default<P: AsRef<std::path::Path>>(&self, path: P) -> Result<()> {
+        self.save_cli_file_default(path)
+    }
+
     /// C#-style alias for `save_cli_file`.
     pub fn save_to_cli_file<P: AsRef<std::path::Path>>(
         &self,
@@ -1194,26 +1220,33 @@ fn with_implicit_callback<R>(
     // We store a raw pointer in a process-global slot for the duration of the FFI call.
     // The native library must call back synchronously; we intentionally erase the reference
     // lifetime here by converting it to a raw pointer.
-    let implicit_ref: &dyn Implicit = implicit;
-    let ctx = (&implicit_ref as *const &dyn Implicit).cast::<c_void>() as *mut c_void;
-    let mut data = ImplicitCallbackData {
-        ctx,
-        call: call_trampoline,
-    };
-    let data_ptr = &mut data as *mut ImplicitCallbackData;
-    let prev = IMPLICIT_CALLBACK_DATA.compare_exchange(
-        std::ptr::null_mut(),
-        data_ptr,
-        Ordering::SeqCst,
-        Ordering::SeqCst,
-    );
-    if prev.is_err() {
-        return Err(Error::OperationFailed(
-            "Implicit callback already in use".to_string(),
-        ));
-    }
-    let _guard = ImplicitCallbackGuard;
-    Ok(f(Some(implicit_trampoline)))
+    //
+    // Threading: this is guarded by the crate's global FFI lock, so concurrent implicit renders
+    // will serialize instead of failing. We still reject re-entrant implicit renders (e.g. from
+    // inside an implicit callback) by keeping the compare_exchange guard.
+    crate::ffi_lock::with_ffi_lock(|| {
+        let implicit_ref: &dyn Implicit = implicit;
+        let ctx = (&implicit_ref as *const &dyn Implicit).cast::<c_void>() as *mut c_void;
+        let mut data = ImplicitCallbackData {
+            ctx,
+            call: call_trampoline,
+        };
+        let data_ptr = &mut data as *mut ImplicitCallbackData;
+        let prev = IMPLICIT_CALLBACK_DATA.compare_exchange(
+            std::ptr::null_mut(),
+            data_ptr,
+            Ordering::SeqCst,
+            Ordering::SeqCst,
+        );
+        if prev.is_err() {
+            return Err(Error::OperationFailed(
+                "Implicit callback already in use (re-entrant implicit render is not supported)"
+                    .to_string(),
+            ));
+        }
+        let _guard = ImplicitCallbackGuard;
+        Ok(f(Some(implicit_trampoline)))
+    })
 }
 
 fn apply_slice_mode(values: &mut [f32], mode: SliceMode, background: f32) {
@@ -1239,7 +1272,7 @@ fn apply_slice_mode(values: &mut [f32], mode: SliceMode, background: f32) {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "no-native")))]
 mod tests {
     use super::*;
     use serial_test::serial;

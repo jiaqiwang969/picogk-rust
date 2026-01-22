@@ -97,6 +97,7 @@ pub use viewer::{
 };
 pub use voxels::{SliceMode, VoxelSlice, Voxels};
 
+use std::os::raw::c_char;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, Once, OnceLock};
 use std::thread;
@@ -184,7 +185,7 @@ impl Library {
         unsafe {
             let mut buffer = vec![0u8; 256];
             crate::ffi_lock::with_ffi_lock(|| {
-                ffi::Library_GetName(buffer.as_mut_ptr() as *mut i8);
+                ffi::Library_GetName(buffer.as_mut_ptr() as *mut c_char);
             });
             String::from_utf8_lossy(&buffer)
                 .trim_end_matches('\0')
@@ -197,7 +198,7 @@ impl Library {
         unsafe {
             let mut buffer = vec![0u8; 256];
             crate::ffi_lock::with_ffi_lock(|| {
-                ffi::Library_GetVersion(buffer.as_mut_ptr() as *mut i8);
+                ffi::Library_GetVersion(buffer.as_mut_ptr() as *mut c_char);
             });
             String::from_utf8_lossy(&buffer)
                 .trim_end_matches('\0')
@@ -210,7 +211,7 @@ impl Library {
         unsafe {
             let mut buffer = vec![0u8; 256];
             crate::ffi_lock::with_ffi_lock(|| {
-                ffi::Library_GetBuildInfo(buffer.as_mut_ptr() as *mut i8);
+                ffi::Library_GetBuildInfo(buffer.as_mut_ptr() as *mut c_char);
             });
             String::from_utf8_lossy(&buffer)
                 .trim_end_matches('\0')
@@ -468,7 +469,7 @@ impl Library {
 // should remain initialized for the lifetime of the process.
 // Cleaning up the library would invalidate all existing handles.
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "no-native")))]
 mod tests {
     use super::*;
     use serial_test::serial;

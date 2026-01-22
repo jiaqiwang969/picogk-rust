@@ -5,6 +5,7 @@
 
 use crate::{ffi, Error, Result, ScalarField, VectorField, Voxels};
 use std::ffi::CString;
+use std::os::raw::c_char;
 use std::path::Path;
 
 /// Field type in a VDB file
@@ -308,7 +309,11 @@ impl VdbFile {
     pub fn field_name(&self, index: usize) -> String {
         let mut buffer = vec![0u8; 256];
         crate::ffi_lock::with_ffi_lock(|| unsafe {
-            ffi::VdbFile_GetFieldName(self.handle, index as i32, buffer.as_mut_ptr() as *mut i8);
+            ffi::VdbFile_GetFieldName(
+                self.handle,
+                index as i32,
+                buffer.as_mut_ptr() as *mut c_char,
+            );
         });
 
         // Find the null terminator
@@ -561,7 +566,7 @@ impl Drop for VdbFile {
 unsafe impl Send for VdbFile {}
 unsafe impl Sync for VdbFile {}
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "no-native")))]
 mod tests {
     use super::*;
     use serial_test::serial;

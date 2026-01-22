@@ -1,3 +1,5 @@
+#![cfg(not(feature = "no-native"))]
+
 use nalgebra::Vector3;
 use picogk::{FieldType, Library, TempFolder, VdbFile, Voxels};
 use serial_test::serial;

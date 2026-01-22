@@ -3,8 +3,8 @@
 Heuristic diff between the C# public API surface and the Rust bindings.
 
 - GeneratedAtUtc: `2026-01-21T08:17:44Z`
-- CSharpDump: `picogk-rs/CSHARP_PUBLIC_API.md`
-- RustSource: `picogk-rs/src/`
+- CSharpDump: `doc/CSHARP_PUBLIC_API.md`
+- RustSource: `src/`
 
 ## ActiveVoxelCounterScalar -> ActiveVoxelCounterScalar
 
@@ -227,4 +227,3 @@ Heuristic diff between the C# public API surface and the Rust bindings.
 - C#: 57 methods
 - Rust: 75 methods (public: inherent `pub fn` + in-crate `pub trait` methods)
 - Missing: 0
-

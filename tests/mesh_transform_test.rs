@@ -1,3 +1,5 @@
+#![cfg(not(feature = "no-native"))]
+
 use nalgebra::{Matrix4, Vector3};
 use picogk::{Library, Mesh, Triangle};
 use serial_test::serial;

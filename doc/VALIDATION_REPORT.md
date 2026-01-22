@@ -481,7 +481,7 @@ test result: FAILED. 3 passed; 26 failed
 
 **报告生成时间**: 2026-01-18
 **验证工具**: Claude Opus 4.5
-**项目路径**: `/Users/jqwang/166-leap71/PicoGK/picogk-rs/`
+**项目路径**: `/Users/jqwang/166-leap71/PicoGK/`
 
 ---
 

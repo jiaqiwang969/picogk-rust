@@ -12,7 +12,7 @@
 ### 核心库文件
 
 ```
-picogk-rs/
+PicoGK/
 ├── Cargo.toml                  ✅ 项目配置
 ├── src/
 │   ├── lib.rs                  ✅ 库入口和 Library 类
@@ -32,7 +32,7 @@ picogk-rs/
 ### 文档文件
 
 ```
-picogk-rs/
+PicoGK/
 ├── README.md                   ✅ 项目总结
 ├── RUST_MIGRATION.md           ✅ 为什么选择 Rust
 ├── RUST_API_DESIGN.md          ✅ 完整 API 设计
@@ -239,14 +239,14 @@ let dist = gyroid.signed_distance(Vector3::zeros());
 
 ```toml
 [dependencies]
-picogk = { path = "../picogk-rs" }
+picogk = { path = "../PicoGK" }
 nalgebra = "0.33"
 ```
 
 ### 2. 编译
 
 ```bash
-cd picogk-rs
+cd PicoGK
 cargo build --release
 ```
 
@@ -316,6 +316,6 @@ cargo test
 
 ---
 
-**项目位置**: `/Users/jqwang/166-leap71/PicoGK/picogk-rs/`
+**项目位置**: `/Users/jqwang/166-leap71/PicoGK/`
 
 **开始使用**: `cargo build && cargo run --example basic`

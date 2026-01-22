@@ -1,3 +1,5 @@
+#![cfg(not(feature = "no-native"))]
+
 //! Integration tests for PicoGK Rust bindings
 //!
 //! These tests verify that the implemented functionality works correctly

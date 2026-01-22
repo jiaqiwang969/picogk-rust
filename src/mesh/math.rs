@@ -108,7 +108,7 @@ impl Mesh {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "no-native")))]
 mod tests {
     use super::*;
     use crate::BBox3;

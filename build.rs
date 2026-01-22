@@ -28,6 +28,13 @@ fn main() {
         return;
     }
 
+    // Allow opting out via a Cargo feature too (useful for CI / pure-Rust unit tests).
+    println!("cargo:rerun-if-env-changed=CARGO_FEATURE_NO_NATIVE");
+    if env::var_os("CARGO_FEATURE_NO_NATIVE").is_some() {
+        println!("cargo:warning=PicoGK: feature no-native enabled, skipping native linking");
+        return;
+    }
+
     println!("cargo:rerun-if-env-changed=DOCS_RS");
     if env::var_os("DOCS_RS").is_some() {
         println!("cargo:warning=PicoGK: DOCS_RS=1, skipping native linking");

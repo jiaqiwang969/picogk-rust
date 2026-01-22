@@ -305,7 +305,7 @@ unsafe impl Sync for ScalarField {}
 // Cloning requires an infallible operation, while duplicating a native object can
 // fail (e.g. out-of-memory / null handle). Use `duplicate()` / `try_clone()`.
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "no-native")))]
 mod tests {
     use super::*;
     use serial_test::serial;

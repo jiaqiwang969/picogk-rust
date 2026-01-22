@@ -455,7 +455,7 @@ println!("Generated mesh with {} triangles", mesh.triangle_count());
 
 **验证完成时间**: 2026-01-18
 **验证者**: Claude Opus 4.5
-**项目路径**: `/Users/jqwang/166-leap71/PicoGK/picogk-rs/`
+**项目路径**: `/Users/jqwang/166-leap71/PicoGK/`
 
 ---
 

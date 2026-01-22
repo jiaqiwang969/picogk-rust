@@ -43,10 +43,10 @@
 ## ⚠️ 仍需关注的问题
 
 - Lattice/Mesh/Implicit 已补齐扩展项（BCC/几何查询/Box+Cylinder）
-- CI 已补齐（macOS/Windows，含 parity）：`.github/workflows/rust.yml`；发布/打包说明仍需收敛
+- CI 已补齐（macOS/Windows）：`.github/workflows/rust-workspace.yml`；发布/打包说明仍需收敛
 - macOS/Windows 运行策略已收敛：build.rs 不再修改签名 dylib，而是将运行时动态库复制到 `target/{profile}/deps` / `target/{profile}/examples`，确保 `cargo test` / `cargo run` 开箱即用
 - Linux 不自带预编译原生库：可设置 `PICOGK_LIB_DIR` 指向 `.so`，或将 `.so` 放到 `native/linux-x64` / `native/linux-arm64`，或安装到系统 linker 搜索路径；如仅需跑 lint/doc，可设置 `PICOGK_NO_NATIVE=1` 跳过原生链接
-- 线程安全/回调契约仍需明确：回调桥接依赖“native 同步回调”的硬假设（见 `picogk-rs/SAFETY.md`）
+- 线程安全/回调契约仍需明确：回调桥接依赖“native 同步回调”的硬假设（见 `doc/SAFETY.md`）
 
 ---
 
@@ -61,9 +61,7 @@ examples:            ok
 ```
 
 ### 集成/示例
-- C# AdvancedExamples ↔ Rust 已可对照验证：`tests/csharp_advanced_examples_parity.rs`（忽略 STL normal，仅比较顶点/属性字节）
-  - 运行方式（Rust）：`cd picogk-rs && cargo test --test csharp_advanced_examples_parity -- --ignored`
-  - 运行方式（C# 重新生成基线）：`PICOGK_TEST_OUTPUT_DIR=picogk-rs/target/csharp_advanced_examples_baseline dotnet run --project PicoGK_Test -c Release`
+- Rust examples 均可运行（输出 STL / VDB 等），详见 `examples/`
 
 ---
 

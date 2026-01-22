@@ -1,6 +1,10 @@
-# PicoGK - Rust Edition
+# PicoGK - Rust bindings (`picogk`)
 
-**PicoGK** ("peacock") is a compact, open-source geometry kernel developed by [LEAP 71](https://leap71.com/). This repository contains the **pure Rust implementation**, migrated from the original C# version.
+**PicoGK** ("peacock") is a compact geometry kernel developed by [LEAP 71](https://leap71.com/).
+
+This folder contains the Rust `picogk` crate: Rust bindings/wrappers around the **native** PicoGK
+library shipped under `native/` (macOS/Windows; Linux is supported via a user-provided `.so`).
+This repo is a Rust-only workspace; no .NET/C# sources are required.
 
 ## Overview
 
@@ -45,20 +49,20 @@ PicoGK/
 └── tools/              # Build and verification scripts
 ```
 
-## Getting Started
+## Getting Started (Rust)
 
 ### Prerequisites
 
 - Rust 1.70+ (install via [rustup](https://rustup.rs/))
-- Platform: macOS (ARM64), Windows (x64), or Linux (x64/ARM64)
+- Platform: macOS (ARM64), Windows (x64), or Linux (x64/ARM64). Note: this repo does not ship a Linux native `.so` by default (see `native/linux-x64/README.md`).
 
 ### Installation
 
-Add PicoGK to your `Cargo.toml`:
+In this monorepo, add PicoGK to your `Cargo.toml` via a path dependency:
 
 ```toml
 [dependencies]
-picogk = { git = "https://github.com/jiaqiwang969/PicoGK.git" }
+picogk = { path = "../PicoGK" }
 ```
 
 ### Basic Example
@@ -171,19 +175,30 @@ cargo test
 |----------|--------------|--------|
 | macOS | ARM64 (Apple Silicon) | Supported |
 | Windows | x64 | Supported |
-| Linux | x64 | Supported |
-| Linux | ARM64 | Supported |
+| Linux | x64 | Supported (requires providing `libpicogk.1.7.so`) |
+| Linux | ARM64 | Supported (requires providing `libpicogk.1.7.so`) |
 
-## Migration from C#
+### Linux native library setup (optional)
 
-This repository has been fully migrated from C# to Rust. The original C# implementation has been removed. Key changes:
+This repo ships native binaries for macOS/Windows under `native/`, but does not ship a Linux `.so`.
+To use PicoGK on Linux, provide a compatible native build and either:
 
-- All 36 C# source files removed
-- Rust source moved from `picogk-rs/` to root
-- Updated project configuration for pure Rust
-- Maintained API compatibility where possible
+- Drop it into `native/linux-x64/` (or `native/linux-arm64/`) as `libpicogk.1.7.so`, or
+- Set `PICOGK_LIB_DIR` to the directory containing the `.so` (and optionally `PICOGK_LIB_NAME`).
 
-See [MIGRATION_GUIDE.md](doc/MIGRATION_GUIDE.md) for details on migrating existing C# code.
+See `native/linux-x64/README.md` for details.
+
+### No-native mode (tests/docs only)
+
+If you only need to run `cargo check` / `cargo clippy` / `cargo doc` (or a small subset of
+pure-Rust unit tests) on a machine without the native library, you can skip native linking by
+setting `PICOGK_NO_NATIVE=1` or enabling the `no-native` feature.
+
+Full voxel/mesh/viewer functionality requires a native library.
+
+## Notes
+
+- The Rust API was ported from the original PicoGK public surface; naming follows Rust conventions where practical.
 
 ## License
 

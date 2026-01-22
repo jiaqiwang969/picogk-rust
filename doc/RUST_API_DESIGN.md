@@ -3,7 +3,7 @@
 ## 项目结构
 
 ```
-picogk-rs/
+PicoGK/
 ├── Cargo.toml
 ├── build.rs                 # 构建脚本（bindgen）
 ├── src/

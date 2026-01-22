@@ -420,7 +420,7 @@ impl Drop for Lattice {
 unsafe impl Send for Lattice {}
 unsafe impl Sync for Lattice {}
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "no-native")))]
 mod tests {
     use super::*;
     use crate::Library;

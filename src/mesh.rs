@@ -371,7 +371,7 @@ impl Drop for Mesh {
 unsafe impl Send for Mesh {}
 unsafe impl Sync for Mesh {}
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "no-native")))]
 mod tests {
     use super::*;
     use crate::Library;

@@ -3,6 +3,7 @@
 use crate::{ffi, Error, Result, ScalarField, VectorField, Voxels};
 use nalgebra::Vector3;
 use std::ffi::{CStr, CString};
+use std::os::raw::c_char;
 
 /// Metadata value type
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -143,7 +144,7 @@ impl FieldMetadata {
             ffi::Metadata_bGetNameAt(
                 self.handle,
                 index as i32,
-                buffer.as_mut_ptr() as *mut i8,
+                buffer.as_mut_ptr() as *mut c_char,
                 buffer.len() as i32,
             )
         });
@@ -153,7 +154,7 @@ impl FieldMetadata {
                 index
             )));
         }
-        let cstr = unsafe { CStr::from_ptr(buffer.as_ptr() as *const i8) };
+        let cstr = unsafe { CStr::from_ptr(buffer.as_ptr() as *const c_char) };
         Ok(cstr.to_string_lossy().to_string())
     }
 
@@ -229,14 +230,14 @@ impl FieldMetadata {
             ffi::Metadata_bGetStringAt(
                 self.handle,
                 c_name.as_ptr(),
-                buffer.as_mut_ptr() as *mut i8,
+                buffer.as_mut_ptr() as *mut c_char,
                 buffer.len() as i32,
             )
         });
         if !ok {
             return Ok(None);
         }
-        let cstr = unsafe { CStr::from_ptr(buffer.as_ptr() as *const i8) };
+        let cstr = unsafe { CStr::from_ptr(buffer.as_ptr() as *const c_char) };
         Ok(Some(cstr.to_string_lossy().to_string()))
     }
 

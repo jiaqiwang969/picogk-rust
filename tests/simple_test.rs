@@ -1,3 +1,5 @@
+#![cfg(not(feature = "no-native"))]
+
 //! Simple test to diagnose issues
 
 use nalgebra::Vector3;

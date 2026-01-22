@@ -12,6 +12,12 @@
 target/
 **/target/
 
+# .NET build artifacts (used by optional PicoGK_Test parity harness)
+bin/
+obj/
+**/bin/
+**/obj/
+
 # Codex local workspace state
 .codex/
 
