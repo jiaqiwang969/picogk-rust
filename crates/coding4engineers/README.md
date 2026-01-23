@@ -1,0 +1,27 @@
+# coding4engineers (Rust)
+
+Rust ports of the *Coding for Engineers* tutorial examples.
+
+Origins:
+- Book / tutorial: https://picogk.org/coding-for-engineers/TOC.html
+- Reference C# source code (local): `/Users/jqwang/166-leap71/rust-移植/Coding4Engineers`
+  (original repo: https://github.com/leap71/Coding4Engineers)
+
+This crate ports the example code to Rust on top of this monorepo:
+- `picogk` (FFI bindings to PicoGKRuntime)
+- (later chapters) `shapekernel`, `lattice-library`, etc.
+
+## Run examples
+
+```bash
+cd PicoGK
+
+# Chapter 10: Fixtures (headless STL export)
+cargo run -p coding4engineers --example chapter_10_fixtures -- --no-viewer --voxel-size 0.5
+
+# Optional Viewer preview (auto-close after a short delay)
+SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_10_fixtures -- --voxel-size 0.5
+```
+
+Outputs are written under `PicoGK/output/coding4engineers/`.
+

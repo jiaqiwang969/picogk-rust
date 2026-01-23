@@ -1,0 +1,16 @@
+# Coding for Engineers（中文版整理 / Rust 移植）
+
+说明：
+- 参考教材（英文）：https://picogk.org/coding-for-engineers/TOC.html
+- 参考源码（C#，本地）：`/Users/jqwang/166-leap71/rust-移植/Coding4Engineers`
+- 本仓库的 Rust 生态总览：`doc/PROJECT_OVERVIEW.md`
+
+目标：
+1) 一章一章阅读教材，整理我们自己的中文版笔记（不是逐字翻译，偏“工程师视角”的解释）
+2) 将教材中的 C# 示例代码迁移为 Rust 版本，并适配本仓库的 crates 结构
+3) 在迁移过程中对照/补齐 PicoGK Rust API 的缺口，并逐步优化实现与文档
+
+## 已完成章节
+
+- 第 10 章：Fixtures（夹具建模）→ `chapter_10_fixtures.md`
+

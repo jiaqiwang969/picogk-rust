@@ -1,0 +1,5 @@
+//! Tutorial/example ports for "Coding for Engineers".
+//!
+//! The original C# examples live in the upstream repository and are CC0-licensed.
+
+pub mod chapter10;

@@ -7,6 +7,7 @@ workspace. It contains:
 - A Rust FFI binding crate (`picogk`) that exposes the PicoGK API in Rust.
 - Higher-level Rust ports (ShapeKernel, LatticeLibrary, QuasiCrystals).
 - Two Rust application ports (HelixHeatX, RoverWheel).
+- A tutorial/examples port crate (Coding for Engineers).
 
 ## Components, origins, and responsibilities
 
@@ -17,6 +18,7 @@ workspace. It contains:
 | shapekernel (Rust) | `crates/shapekernel/` | https://github.com/leap71/LEAP71_ShapeKernel | Parametric modeling on top of `picogk`: base shapes (cylinders/pipes/etc), frames, splines, modulations, implicit helpers, preview/export helpers. |
 | lattice-library (Rust) | `crates/lattice-library/` | https://github.com/leap71/LEAP71_LatticeLibrary | Lattice generation algorithms (cell arrays, beam thickness fields, TPMS-like workflows) built on top of `shapekernel` + `picogk`. |
 | quasi-crystals (Rust) | `crates/quasi-crystals/` | https://github.com/leap71/LEAP71_QuasiCrystals | Aperiodic tilings (Penrose) and quasi-crystal structures; provides algorithms and demo tasks (Viewer demos via `picogk-demo`). |
+| coding4engineers (Rust) | `crates/coding4engineers/` | https://github.com/leap71/Coding4Engineers + https://picogk.org/coding-for-engineers/TOC.html | Chapter-by-chapter ports of the "Coding for Engineers" tutorial examples + local Chinese notes under `doc/tutorials/coding4engineers/zh/`. |
 | helix-heatx (Rust app) | `crates/helix-heatx/` | https://github.com/leap71/LEAP71_HelixHeatX | Application port that generates a HelixHeatX geometry pipeline and exports STL (optional Viewer preview). |
 | rover-wheel (Rust app) | `crates/rover-wheel/` | https://github.com/leap71/LEAP71_RoverWheel | Application port that generates rover wheel variants (preset + randomized) and exports STL (optional Viewer preview + screenshots). |
 | picogk-demo (Rust) | `crates/demo/` | In-repo (aggregates ports/examples) | A single CLI that lists/runs ShapeKernel + LatticeLibrary + QuasiCrystals demo tasks, optionally with Viewer auto-close. |
@@ -32,16 +34,17 @@ PicoGKRuntime (C++, built locally)
   |  (FFI)
 picogk (Rust bindings)
   ^
-  |
-shapekernel (Rust parametric modeling)
-  ^
-  +--------------------+
-  |                    |
-lattice-library     quasi-crystals
-  ^                    ^
-  |                    |
-helix-heatx         picogk-demo
-rover-wheel         (runs tasks from shapekernel/lattice-library/quasi-crystals)
+  +-------------------------+
+  |                         |
+shapekernel (Rust parametric modeling)    coding4engineers (tutorial ports)
+  ^                         |
+  +--------------------+    |
+  |                    |    |
+lattice-library     quasi-crystals        |
+  ^                    ^                  |
+  |                    |                  |
+helix-heatx         picogk-demo           |
+rover-wheel         (runs tasks)          |
 ```
 
 Conceptually (layers):

@@ -5,6 +5,7 @@ members = [
     "crates/shapekernel",
     "crates/lattice-library",
     "crates/quasi-crystals",
+    "crates/coding4engineers",
     "crates/demo",
     "crates/helix-heatx",
     "crates/rover-wheel",
