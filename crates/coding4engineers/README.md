@@ -16,6 +16,9 @@ This crate ports the example code to Rust on top of this monorepo:
 ```bash
 cd PicoGK
 
+# Chapter 08: Random lattice + intersect with sphere (headless STL/VDB export)
+cargo run -p coding4engineers --example chapter_08_random_lattice -- --no-viewer --voxel-size 0.5 --seed 1 --steps 100
+
 # Chapter 10: Fixtures (headless STL export)
 cargo run -p coding4engineers --example chapter_10_fixtures -- --no-viewer --voxel-size 0.5
 
@@ -71,6 +74,7 @@ cargo run -p coding4engineers --example chapter_19_implicit_sphere -- --no-viewe
 cargo run -p coding4engineers --example chapter_19_gyroid_lattice -- --no-viewer --voxel-size 0.5
 
 # Optional Viewer preview (auto-close after a short delay)
+SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_08_random_lattice -- --voxel-size 0.5 --seed 1 --steps 100
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_10_fixtures -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_11_fixture_maker -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_12_fixture_maker -- --voxel-size 0.5
