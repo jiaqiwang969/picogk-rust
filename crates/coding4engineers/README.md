@@ -43,6 +43,9 @@ cargo run -p coding4engineers --example chapter_15_box_shape -- --no-viewer --vo
 # Chapter 15: BoxPyramid (add triangles manually; headless STL export)
 cargo run -p coding4engineers --example chapter_15_box_pyramid -- --no-viewer --voxel-size 0.5
 
+# Chapter 15: ShowTransformedBox (matrix transform; headless STL export)
+cargo run -p coding4engineers --example chapter_15_show_transformed_box -- --no-viewer --voxel-size 0.5
+
 # Optional Viewer preview (auto-close after a short delay)
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_10_fixtures -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_11_fixture_maker -- --voxel-size 0.5
@@ -53,6 +56,7 @@ SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapte
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_14_lattice_painting -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_15_box_shape -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_15_box_pyramid -- --voxel-size 0.5
+SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_15_show_transformed_box -- --voxel-size 0.5
 ```
 
 Outputs are written under `PicoGK/output/coding4engineers/`.
