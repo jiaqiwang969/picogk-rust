@@ -22,3 +22,4 @@
 - 第 15 章（节选）：BoxShape（手写 Mesh + PolyLine 辅助线）→ `chapter_15_boxshape_mesh_polyline.md`
 - 第 15 章（节选）：BoxPyramid（手工加三角面：从“开口盒”到“金字塔顶”）→ `chapter_15_boxpyramid_addtriangles.md`
 - 第 15 章（节选）：ShowTransformedBox（用矩阵缩放“基元盒子”）→ `chapter_15_transformed_box_matrix_scale.md`
+- 第 15 章（节选）：ShowBoxesInCircles（CreateWorld / 面向目标点的世界矩阵）→ `chapter_15_boxes_in_circles_world_matrix.md`
