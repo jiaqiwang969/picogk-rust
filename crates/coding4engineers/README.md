@@ -37,6 +37,9 @@ cargo run -p coding4engineers --example chapter_14_manifold -- --no-viewer --vox
 # Chapter 14: LatticePainting (use voxel size as a "step"; headless STL export)
 cargo run -p coding4engineers --example chapter_14_lattice_painting -- --no-viewer --voxel-size 0.5
 
+# Chapter 15: BoxShape (hand-written mesh + polyline; headless STL export)
+cargo run -p coding4engineers --example chapter_15_box_shape -- --no-viewer --voxel-size 0.5
+
 # Optional Viewer preview (auto-close after a short delay)
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_10_fixtures -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_11_fixture_maker -- --voxel-size 0.5
@@ -45,6 +48,7 @@ SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapte
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_14_pressure_vessel -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_14_manifold -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_14_lattice_painting -- --voxel-size 0.5
+SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_15_box_shape -- --voxel-size 0.5
 ```
 
 Outputs are written under `PicoGK/output/coding4engineers/`.
