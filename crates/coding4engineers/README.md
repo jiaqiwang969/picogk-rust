@@ -61,6 +61,9 @@ cargo run -p coding4engineers --example chapter_16_quad_subdivision_image -- --n
 # Chapter 17: ModulatedBox (surface modulation per face; headless STL export)
 cargo run -p coding4engineers --example chapter_17_modulated_box -- --no-viewer --voxel-size 0.5
 
+# Chapter 18: BaseCylinder (loft between contours + sine-wave UV modulation; headless STL export)
+cargo run -p coding4engineers --example chapter_18_base_cylinder_sine_wave_uv -- --no-viewer --voxel-size 0.5
+
 # Optional Viewer preview (auto-close after a short delay)
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_10_fixtures -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_11_fixture_maker -- --voxel-size 0.5
@@ -77,6 +80,7 @@ SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapte
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_16_quad_subdivision_simple -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_16_quad_subdivision_image -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_17_modulated_box -- --voxel-size 0.5
+SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_18_base_cylinder_sine_wave_uv -- --voxel-size 0.5
 ```
 
 Outputs are written under `PicoGK/output/coding4engineers/`.

@@ -27,3 +27,4 @@
 - 第 16 章（节选）：QuadSubdivision（RunSimple：四边形细分 + 网格点标记）→ `chapter_16_quad_subdivision_simple.md`
 - 第 16 章（节选）：QuadSubdivision（RunImage：用图像调制网格高度）→ `chapter_16_quad_subdivision_image.md`
 - 第 17 章：Surface Modulation（用“高度场”调制盒子六个面）→ `chapter_17_modulated_box_surface_modulation.md`
+- 第 18 章：BaseCylinder（两条轮廓放样 + 表面正弦调制）→ `chapter_18_base_cylinder_surface_modulation.md`

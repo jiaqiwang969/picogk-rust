@@ -150,6 +150,7 @@ dependencies = [
  "nalgebra",
  "picogk",
  "serial_test",
+ "shapekernel",
 ]
 
 [[package]]

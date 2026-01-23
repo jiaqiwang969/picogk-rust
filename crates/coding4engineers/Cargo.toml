@@ -8,7 +8,7 @@ repository.workspace = true
 [dependencies]
 picogk = { path = "../picogk" }
 nalgebra = { workspace = true }
+shapekernel = { path = "../shapekernel" }
 
 [dev-dependencies]
 serial_test = { workspace = true }
-
