@@ -17,3 +17,4 @@
 - 第 12 章：Fixture Maker（公差与小特征处理）→ `chapter_12_fixture_maker_tolerance_small_features.md`
 - 第 13 章：MakeBeams（从点阵梁生成“管道”）→ `chapter_13_make_beams_lattice_pipe.md`
 - 第 14 章（节选）：PressureVessel（从“流体体积”生成壳体）→ `chapter_14_pressure_vessel_shell_from_fluid.md`
+- 第 14 章（节选）：Manifold（ProjectZSlice + 法兰 + Trim）→ `chapter_14_manifold_projectzslice_flange_trim.md`
