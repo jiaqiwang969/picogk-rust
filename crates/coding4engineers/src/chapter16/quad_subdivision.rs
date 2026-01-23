@@ -38,11 +38,9 @@ fn lerp(a: Vector3<f32>, b: Vector3<f32>, t: f32) -> Vector3<f32> {
 
 /// Bilinear subdivision of a quad (A,B,C,D), matching the C# implementation.
 ///
-/// Corner ordering:
-/// - A: top-left
-/// - B: top-right
-/// - C: bottom-right
-/// - D: bottom-left
+/// Note: the names "top/bottom edge" in the original code are conceptual. The function simply
+/// interpolates between the edge `A -> B` and the opposite edge `D -> C` for each `tx`, then
+/// interpolates between those results for each `ty`.
 pub fn subdivide_quad(
     sub_div_x: usize,
     sub_div_y: usize,
@@ -169,6 +167,45 @@ pub fn build_quad_subdivision_gauss(
     Ok(QuadSubdivisionGauss {
         quad,
         normal,
+        grid,
+        base_mesh,
+        subdiv_mesh,
+    })
+}
+
+pub struct QuadSubdivisionSimple {
+    pub quad: [Vector3<f32>; 4],
+    pub grid: VecGrid3,
+    pub base_mesh: Mesh,
+    pub subdiv_mesh: Mesh,
+}
+
+/// Port of `QuadSubdivision.RunSimple()`.
+///
+/// The original C# example uses the grid points as markers; we additionally generate the
+/// subdivided mesh so the headless Rust example can export an STL.
+pub fn build_quad_subdivision_simple(
+    sub_div_x: usize,
+    sub_div_y: usize,
+) -> Result<QuadSubdivisionSimple> {
+    let quad = [
+        Vector3::new(-50.0, -50.0, 0.0), // bottom-left
+        Vector3::new(50.0, -50.0, 0.0),  // bottom-right
+        Vector3::new(50.0, 50.0, 0.0),   // top-right
+        Vector3::new(-50.0, 50.0, 0.0),  // top-left
+    ];
+
+    let mut base_mesh = Mesh::new()?;
+    base_mesh.add_quad_vertices(quad[0], quad[1], quad[2], quad[3], false);
+
+    let grid = subdivide_quad(sub_div_x, sub_div_y, quad[0], quad[1], quad[2], quad[3]);
+
+    let mut subdiv_mesh = Mesh::new()?;
+    let vertex_indices = store_grid_vertices(&mut subdiv_mesh, &grid);
+    add_grid_quads_to_mesh(&mut subdiv_mesh, &vertex_indices, grid.size_x, grid.size_y);
+
+    Ok(QuadSubdivisionSimple {
+        quad,
         grid,
         base_mesh,
         subdiv_mesh,
