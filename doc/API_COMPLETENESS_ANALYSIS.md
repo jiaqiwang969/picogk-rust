@@ -41,7 +41,7 @@ cd PicoGK
 cargo test --test csharp_advanced_examples_parity -- --ignored
 ```
 
-如需在 macOS 上重新生成 C# 基线 STL（本仓库 `native/osx-arm64`）：
+如需在 macOS 上重新生成 C# 基线 STL（使用本仓库本地编译的 PicoGKRuntime 动态库）：
 ```bash
 cd PicoGK
 PICOGK_TEST_OUTPUT_DIR=target/csharp_advanced_examples_baseline \
@@ -52,9 +52,8 @@ PICOGK_TEST_OUTPUT_DIR=target/csharp_advanced_examples_baseline \
 
 ## 4) 平台/链接策略（Rust）
 
-默认链接使用仓库自带的原生库：
-- macOS arm64：`native/osx-arm64`
-- Windows x64：`native/win-x64`
+默认链接使用本仓库本地编译的 PicoGKRuntime 产物：
+- macOS / Windows：`crates/PicoGKRuntime/Dist`
 
 可用环境变量覆盖：
 - `PICOGK_LIB_DIR`：原生库所在目录
@@ -64,7 +63,7 @@ macOS / Windows：
 - build.rs 会把运行时需要的动态库复制到 `target/{profile}/deps` / `target/{profile}/examples`，以便 `cargo test` / `cargo run`
   开箱即用（不需要额外设置 `DYLD_LIBRARY_PATH` / `PATH`）。
 
-Linux 不自带预编译原生库：可设置 `PICOGK_LIB_DIR` 指向 `.so`，或将 `.so` 放到 `native/linux-x64` / `native/linux-arm64`，或安装到系统 linker 搜索路径（由链接阶段决定是否可用）。
+Linux 不自带预编译原生库：可设置 `PICOGK_LIB_DIR` 指向 `.so`（例如 `crates/PicoGKRuntime/Dist`），或将 `.so` 放到 `crates/picogk/native/linux-x64` / `crates/picogk/native/linux-arm64`，或安装到系统 linker 搜索路径（由链接阶段决定是否可用）。
 
 如仅需在无原生库环境（例如 Linux CI）跑 `cargo check/clippy/doc`，可设置 `PICOGK_NO_NATIVE=1`（或 `DOCS_RS=1`）跳过原生链接。
 

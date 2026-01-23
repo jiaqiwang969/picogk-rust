@@ -6,6 +6,8 @@ members = [
     "crates/lattice-library",
     "crates/quasi-crystals",
     "crates/demo",
+    "crates/helix-heatx",
+    "crates/rover-wheel",
 ]
 
 [workspace.package]

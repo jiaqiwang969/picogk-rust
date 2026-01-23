@@ -9,11 +9,15 @@ This monorepo contains the complete Rust port of the PicoGK ecosystem:
 ```
 picogk-rust/
 ├── crates/
+│   ├── PicoGKRuntime/     # C++ runtime (OpenVDB + Viewer); build output in `Dist/`
 │   ├── picogk/           # Core geometry kernel
 │   ├── shapekernel/      # Parametric shape modeling
 │   ├── lattice-library/  # Lattice structure generation
+│   ├── quasi-crystals/   # Aperiodic tilings + quasi-crystals
+│   ├── helix-heatx/      # Rust port of LEAP71_HelixHeatX (app)
+│   ├── rover-wheel/      # Rust port of LEAP71_RoverWheel (app)
 │   └── demo/             # Demo runner
-├── native/               # Pre-compiled native libraries
+├── ViewerEnvironment/    # Default Viewer environment (lights, etc.)
 └── doc/                  # Documentation
 ```
 
@@ -24,20 +28,27 @@ picogk-rust/
 | **picogk** | Core geometry kernel - voxels, meshes, implicit surfaces, lattices |
 | **shapekernel** | Parametric shapes - cylinders, pipes, splines, frames |
 | **lattice-library** | Lattice structures - TPMS, cell arrays, beam networks |
-| **demo** | Demo runner for all crates |
+| **quasi-crystals** | Aperiodic tilings (Penrose) + quasi-crystals (viewer demos + library) |
+| **helix-heatx** | Rust port of LEAP71 HelixHeatX (STL export + optional Viewer preview) |
+| **rover-wheel** | Rust port of LEAP71 RoverWheel (STL export + optional Viewer preview) |
+| **picogk-demo** | Demo runner for ShapeKernel / LatticeLibrary / QuasiCrystals tasks |
 
 ## Dependencies
 
 ```
-lattice-library
+helix-heatx, rover-wheel, quasi-crystals, lattice-library
     └── shapekernel
-            └── picogk
-                    └── C++ Native (OpenVDB)
+            └── picogk (Rust bindings)
+                    └── PicoGKRuntime (C++ / OpenVDB / Viewer)
 ```
 
 ## Quick Start
 
 ```bash
+# Build native runtime (macOS/Windows)
+cmake -S crates/PicoGKRuntime -B crates/PicoGKRuntime/build -DCMAKE_BUILD_TYPE=Release
+cmake --build crates/PicoGKRuntime/build -j
+
 # Build all crates
 cargo build --workspace
 
@@ -63,7 +74,8 @@ cargo run -p shapekernel --example base_pipe_showcase
 cargo run -p shapekernel --example lattice_pipe_showcase
 
 # LatticeLibrary examples
-cargo run -p lattice-library --example regular_lattice
+cargo run -p lattice-library --example regular_task
+cargo run -p lattice-library --example conformal_task
 ```
 
 ## Platform Support
@@ -76,7 +88,7 @@ cargo run -p lattice-library --example regular_lattice
 
 ### Linux Setup
 
-Place your `libpicogk.1.7.so` in `crates/picogk/native/linux-x64/` or set `PICOGK_LIB_DIR`.
+Build PicoGKRuntime on Linux and set `PICOGK_LIB_DIR=crates/PicoGKRuntime/Dist`, or place your `libpicogk*.so` in `crates/picogk/native/linux-x64/` (or `linux-arm64/`).
 
 ## Documentation
 

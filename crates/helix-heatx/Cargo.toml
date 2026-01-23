@@ -1,0 +1,11 @@
+[package]
+name = "helix-heatx"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+picogk = { path = "../picogk" }
+shapekernel = { path = "../shapekernel" }
+nalgebra = { workspace = true }

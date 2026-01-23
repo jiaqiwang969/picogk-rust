@@ -1,366 +1,91 @@
-# PicoGK 从源代码编译方案
+# PicoGK 从源代码编译（PicoGKRuntime）
 
-## 当前情况分析
+本仓库的 Rust crate `picogk` 通过 FFI 链接 C++ 运行时 **PicoGKRuntime**（OpenVDB + GLFW + Viewer）。
+我们已经把 runtime 源码放在 `crates/PicoGKRuntime/`，并约定把构建产物集中到 `crates/PicoGKRuntime/Dist/`，
+供 `crates/picogk` 的 `build.rs` 自动发现并链接。
 
-当前 PicoGK 项目结构：
+## 目录结构
+
 ```
 PicoGK/
-├── *.cs                    # C# 封装层
-├── PicoGK.csproj          # C# 项目文件
-└── native/
-    ├── osx-arm64/
-    │   └── picogk.1.7.dylib    # 预编译的 macOS 库
-    └── win-x64/
-        └── picogk.1.7.dll      # 预编译的 Windows 库
+├── crates/
+│   ├── PicoGKRuntime/        # C++ runtime 源码（OpenVDB + GLFW）
+│   │   ├── build/            # CMake build 目录（可随时删掉重建）
+│   │   └── Dist/             # 供 Rust 链接的产物（由 CMake POST_BUILD 自动复制生成）
+│   └── picogk/               # Rust bindings（build.rs 负责链接 + 运行时 dylib 拷贝）
+└── .cargo/config.toml        # macOS rpath（可直接运行 target/{profile}/*）
 ```
 
-**问题**：没有 C++ 源代码，只有预编译的二进制文件。
+## macOS（Apple Silicon）构建
 
-## 解决方案
-
-### 方案 1：获取 PicoGK C++ 源代码（推荐）
-
-PicoGK 的 C++ 源代码可能在以下位置：
-
-1. **单独的私有仓库**
-   - LEAP 71 可能将 C++ 实现放在单独的仓库中
-   - 需要联系 LEAP 71 获取访问权限
-
-2. **GitHub 上的其他仓库**
-   ```bash
-   # 搜索 LEAP 71 的其他仓库
-   https://github.com/leap71?tab=repositories
-   ```
-
-3. **作为子模块**
-   ```bash
-   # 检查是否有 git 子模块
-   cd /Users/jqwang/166-leap71/PicoGK
-   git submodule status
-   ```
-
-### 方案 2：创建自己的 C++ 实现
-
-基于 OpenVDB 从零实现 PicoGK 的核心功能。
-
-#### 2.1 项目结构
-
-```
-picogk-native/
-├── CMakeLists.txt          # CMake 构建配置
-├── include/
-│   └── picogk/
-│       ├── voxels.h        # Voxels 类
-│       ├── mesh.h          # Mesh 类
-│       ├── lattice.h       # Lattice 类
-│       └── library.h       # 库初始化
-├── src/
-│   ├── voxels.cpp
-│   ├── mesh.cpp
-│   ├── lattice.cpp
-│   └── library.cpp
-└── bindings/
-    └── rust/
-        └── wrapper.cpp     # Rust FFI 包装器
-```
-
-#### 2.2 依赖项
-
-```cmake
-# CMakeLists.txt
-cmake_minimum_required(VERSION 3.15)
-project(picogk-native)
-
-# 依赖项
-find_package(OpenVDB REQUIRED)
-find_package(TBB REQUIRED)
-find_package(Blosc REQUIRED)
-
-# 编译选项
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-# 源文件
-add_library(picogk SHARED
-    src/library.cpp
-    src/voxels.cpp
-    src/mesh.cpp
-    src/lattice.cpp
-    bindings/rust/wrapper.cpp
-)
-
-# 链接库
-target_link_libraries(picogk
-    OpenVDB::openvdb
-    TBB::tbb
-    Blosc::blosc
-)
-```
-
-#### 2.3 核心实现示例
-
-**voxels.h**:
-```cpp
-#pragma once
-#include <openvdb/openvdb.h>
-#include <memory>
-
-namespace picogk {
-
-class Voxels {
-public:
-    Voxels();
-    ~Voxels();
-
-    // Boolean operations
-    void boolAdd(const Voxels& other);
-    void boolSubtract(const Voxels& other);
-    void boolIntersect(const Voxels& other);
-
-    // Morphological operations
-    void offset(float distance);
-    void smoothen(float distance);
-
-    // Access internal grid
-    openvdb::FloatGrid::Ptr getGrid() const { return grid_; }
-
-private:
-    openvdb::FloatGrid::Ptr grid_;
-};
-
-} // namespace picogk
-```
-
-**voxels.cpp**:
-```cpp
-#include "picogk/voxels.h"
-#include <openvdb/tools/LevelSetSphere.h>
-#include <openvdb/tools/Composite.h>
-#include <openvdb/tools/LevelSetFilter.h>
-
-namespace picogk {
-
-Voxels::Voxels() {
-    grid_ = openvdb::FloatGrid::create();
-    grid_->setName("PicoGK Voxels");
-}
-
-Voxels::~Voxels() = default;
-
-void Voxels::boolAdd(const Voxels& other) {
-    openvdb::tools::csgUnion(*grid_, *other.grid_);
-}
-
-void Voxels::boolSubtract(const Voxels& other) {
-    openvdb::tools::csgDifference(*grid_, *other.grid_);
-}
-
-void Voxels::boolIntersect(const Voxels& other) {
-    openvdb::tools::csgIntersection(*grid_, *other.grid_);
-}
-
-void Voxels::offset(float distance) {
-    openvdb::tools::LevelSetFilter<openvdb::FloatGrid> filter(*grid_);
-    filter.offset(distance);
-}
-
-void Voxels::smoothen(float distance) {
-    offset(distance);
-    offset(-2.0f * distance);
-    offset(distance);
-}
-
-} // namespace picogk
-```
-
-**wrapper.cpp** (Rust FFI):
-```cpp
-#include "picogk/voxels.h"
-#include "picogk/library.h"
-
-extern "C" {
-
-// Library functions
-void Library_Init(float voxel_size_mm) {
-    openvdb::initialize();
-    // Set global voxel size
-}
-
-void Library_Destroy() {
-    openvdb::uninitialize();
-}
-
-// Voxels functions
-void* Voxels_hCreate() {
-    return new picogk::Voxels();
-}
-
-void Voxels_Destroy(void* handle) {
-    delete static_cast<picogk::Voxels*>(handle);
-}
-
-void Voxels_BoolAdd(void* this_ptr, const void* operand) {
-    auto* vox = static_cast<picogk::Voxels*>(this_ptr);
-    auto* other = static_cast<const picogk::Voxels*>(operand);
-    vox->boolAdd(*other);
-}
-
-void Voxels_Offset(void* this_ptr, float dist_mm) {
-    auto* vox = static_cast<picogk::Voxels*>(this_ptr);
-    vox->offset(dist_mm);
-}
-
-// ... 其他函数
-
-} // extern "C"
-```
-
-### 方案 3：使用 Rust 的 build.rs 编译 C++
-
-创建 `build.rs` 来自动编译 C++ 代码：
-
-```rust
-// build.rs
-use std::env;
-use std::path::PathBuf;
-
-fn main() {
-    // 告诉 cargo 重新运行如果这些文件改变
-    println!("cargo:rerun-if-changed=native/src/");
-    println!("cargo:rerun-if-changed=native/include/");
-
-    // 编译 C++ 代码
-    let mut build = cc::Build::new();
-
-    build
-        .cpp(true)
-        .std("c++17")
-        .file("native/src/library.cpp")
-        .file("native/src/voxels.cpp")
-        .file("native/src/mesh.cpp")
-        .file("native/src/lattice.cpp")
-        .file("native/bindings/rust/wrapper.cpp")
-        .include("native/include")
-        .include("/usr/local/include")  // OpenVDB
-        .flag("-O3")
-        .flag("-march=native");
-
-    // macOS 特定设置
-    if cfg!(target_os = "macos") {
-        build
-            .flag("-stdlib=libc++")
-            .flag("-mmacosx-version-min=11.0");
-    }
-
-    build.compile("picogk_native");
-
-    // 链接 OpenVDB 和依赖
-    println!("cargo:rustc-link-lib=openvdb");
-    println!("cargo:rustc-link-lib=tbb");
-    println!("cargo:rustc-link-lib=blosc");
-    println!("cargo:rustc-link-lib=z");
-    println!("cargo:rustc-link-lib=c++");
-
-    // 添加库搜索路径
-    println!("cargo:rustc-link-search=/usr/local/lib");
-}
-```
-
-### 方案 4：混合方案（推荐用于快速开始）
-
-1. **短期**：使用现有的预编译库
-   ```rust
-   // 直接链接到 native/osx-arm64/picogk.1.7.dylib
-   #[link(name = "picogk.1.7", kind = "dylib")]
-   extern "C" { ... }
-   ```
-
-2. **中期**：逐步用 Rust 重写核心功能
-   ```rust
-   // 使用 Rust 的 OpenVDB 绑定
-   // 或者直接用 Rust 实现体素算法
-   ```
-
-3. **长期**：完全 Rust 实现
-   - 纯 Rust 的体素引擎
-   - GPU 加速（wgpu）
-   - 无 C++ 依赖
-
-## 推荐的实施步骤
-
-### 第一阶段：使用预编译库（1周）
-
-```rust
-// Cargo.toml
-[build-dependencies]
-# 暂时不需要
-
-// build.rs
-fn main() {
-    // 链接到预编译库
-    let lib_path = if cfg!(target_os = "macos") {
-        "native/osx-arm64"
-    } else if cfg!(target_os = "windows") {
-        "native/win-x64"
-    } else {
-        panic!("Unsupported platform");
-    };
-
-    println!("cargo:rustc-link-search={}", lib_path);
-    println!("cargo:rustc-link-lib=dylib=picogk.1.7");
-}
-```
-
-### 第二阶段：获取或实现 C++ 源代码（1-2个月）
-
-1. 联系 LEAP 71 获取 C++ 源代码
-2. 或者基于 OpenVDB 实现核心功能
-3. 创建完整的 CMake 构建系统
-
-### 第三阶段：Rust 原生实现（3-6个月）
-
-1. 研究 Rust 的体素库
-2. 实现核心算法
-3. 性能优化
-4. GPU 加速
-
-## 依赖安装
-
-### macOS (Homebrew)
+先安装 OpenVDB 相关依赖（如果你本机已经装过，按需跳过）：
 
 ```bash
-# 安装 OpenVDB 和依赖
-brew install openvdb
-brew install tbb
-brew install blosc
-brew install cmake
-
-# 验证安装
-pkg-config --modversion openvdb
+brew install cmake tbb c-blosc boost
 ```
 
-### 检查依赖
+然后编译 PicoGKRuntime（Release）：
 
 ```bash
-# 查看 dylib 依赖
-otool -L native/osx-arm64/picogk.1.7.dylib
-
-# 输出示例：
-# /usr/local/lib/libopenvdb.dylib
-# /usr/local/lib/libtbb.dylib
-# /usr/local/lib/libblosc.dylib
+cd PicoGK
+cmake -S crates/PicoGKRuntime -B crates/PicoGKRuntime/build -DCMAKE_BUILD_TYPE=Release
+cmake --build crates/PicoGKRuntime/build -j
 ```
 
-## 下一步行动
+检查 `Dist/` 产物：
 
-1. **立即**：使用预编译库完成 Rust 绑定测试
-2. **本周**：联系 LEAP 71 询问 C++ 源代码
-3. **下周**：如果无法获取，开始基于 OpenVDB 的实现
-4. **本月**：完成基本的 C++ 实现和编译系统
+```bash
+ls crates/PicoGKRuntime/Dist | rg 'picogk.*\\.dylib'
+```
 
-## 参考资源
+## Windows（x64）构建（简要）
 
-- [OpenVDB Documentation](https://www.openvdb.org/documentation/)
-- [OpenVDB GitHub](https://github.com/AcademySoftwareFoundation/openvdb)
-- [Rust FFI Guide](https://doc.rust-lang.org/nomicon/ffi.html)
-- [cc-rs Documentation](https://docs.rs/cc/)
+PicoGKRuntime 的 CMake 工程在 Windows 下会使用 `Install_Dependencies/` 里的 vcpkg 安装依赖。
+建议使用 Visual Studio 的 x64 工具链（Release）：
+
+```powershell
+cmake -S crates/PicoGKRuntime -B crates/PicoGKRuntime/build -A x64
+cmake --build crates/PicoGKRuntime/build --config Release
+```
+
+然后检查 `crates/PicoGKRuntime/Dist/` 下是否生成了 `picogk.*.dll`。
+
+## Linux（x64/arm64）
+
+本仓库不提供预编译 `.so`。你可以：
+
+1) 在 Linux 上编译 PicoGKRuntime，然后用环境变量覆盖：
+
+```bash
+PICOGK_LIB_DIR=crates/PicoGKRuntime/Dist cargo test -p picogk
+```
+
+2) 或者把 `libpicogk*.so` 放到：
+- `crates/picogk/native/linux-x64/`
+- `crates/picogk/native/linux-arm64/`
+
+## Rust 侧链接/运行（所有平台）
+
+默认行为：
+- macOS / Windows：`crates/picogk/build.rs` 会优先使用 `crates/PicoGKRuntime/Dist`
+- build.rs 会把运行时动态库复制到 `target/{profile}`（以及 `deps/`、`examples/`），方便 `cargo test` / `cargo run`
+
+可用环境变量（强制覆盖）：
+- `PICOGK_LIB_DIR`: 原生库目录
+- `PICOGK_LIB_NAME`: 库名（不带 `lib` 前缀/扩展名；macOS 下可用来指定 `picogk.1.7.1`）
+
+验证：
+
+```bash
+cd PicoGK
+cargo test --workspace
+cargo run -p picogk --example basic
+```
+
+## 常见问题
+
+- CMake 报缺依赖（Blosc/TBB/Boost 等）
+  - macOS: 按提示 `brew install <package>`
+- Rust 运行时报找不到动态库
+  - 先确认 `crates/PicoGKRuntime/Dist` 下存在目标平台的动态库文件
+  - 重新 `cargo build`，让 `build.rs` 复制运行时动态库到 `target/{profile}`

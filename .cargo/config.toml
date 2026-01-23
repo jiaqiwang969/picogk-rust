@@ -1,0 +1,6 @@
+[target.'cfg(target_os = "macos")']
+# Ensure binaries can resolve `@rpath/...` dylibs when they are copied next to the executable.
+rustflags = [
+  "-C", "link-arg=-Wl,-rpath,@loader_path",
+]
+

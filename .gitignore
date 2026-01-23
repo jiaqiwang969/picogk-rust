@@ -3,14 +3,12 @@
 *.dylib
 *.dll
 
-# Except for runtime files
-!native/**/*.dll
-!native/**/*.dylib
-!native/**/*.so
-
 # Rust build artifacts
 target/
 **/target/
+
+# Workspace outputs (STL/TGA/logs/etc)
+output/
 
 # .NET build artifacts (used by optional PicoGK_Test parity harness)
 bin/
@@ -89,3 +87,4 @@ $RECYCLE.BIN/
 
 # Test outputs
 *.stl
+*.vdb

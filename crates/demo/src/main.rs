@@ -47,7 +47,8 @@ fn default_output_dir(task: &Task) -> PathBuf {
         TaskKind::ShapeKernel | TaskKind::Viewer => {
             root.join("shapekernel").join("output").join("demo")
         }
-        TaskKind::LatticeLibrary => root.join("lattice_library").join("output").join("demo"),
+        // Match workspace folder name (`crates/lattice-library`).
+        TaskKind::LatticeLibrary => root.join("lattice-library").join("output").join("demo"),
     }
 }
 
@@ -65,7 +66,7 @@ fn print_usage(tasks: &[Task]) {
     eprintln!("Notes:");
     eprintln!("  - Default output:");
     eprintln!("      ShapeKernel:    shapekernel/output/demo/");
-    eprintln!("      LatticeLibrary: lattice_library/output/demo/");
+    eprintln!("      LatticeLibrary: lattice-library/output/demo/");
     eprintln!("  - `--output-dir` is accepted as an alias of `--output`.");
 }
 

@@ -44,8 +44,8 @@
 
 - Lattice/Mesh/Implicit 已补齐扩展项（BCC/几何查询/Box+Cylinder）
 - CI 已补齐（macOS/Windows）：`.github/workflows/rust-workspace.yml`；发布/打包说明仍需收敛
-- macOS/Windows 运行策略已收敛：build.rs 不再修改签名 dylib，而是将运行时动态库复制到 `target/{profile}/deps` / `target/{profile}/examples`，确保 `cargo test` / `cargo run` 开箱即用
-- Linux 不自带预编译原生库：可设置 `PICOGK_LIB_DIR` 指向 `.so`，或将 `.so` 放到 `native/linux-x64` / `native/linux-arm64`，或安装到系统 linker 搜索路径；如仅需跑 lint/doc，可设置 `PICOGK_NO_NATIVE=1` 跳过原生链接
+- macOS/Windows 默认链接本地编译的 `crates/PicoGKRuntime/Dist`；build.rs 不再修改签名 dylib，而是将运行时动态库复制到 `target/{profile}/deps` / `target/{profile}/examples` / `target/{profile}`，确保 `cargo test` / `cargo run` / 直接运行 `target/debug/*` 开箱即用
+- Linux 不自带预编译原生库：可设置 `PICOGK_LIB_DIR` 指向 `.so`（例如 `crates/PicoGKRuntime/Dist`），或将 `.so` 放到 `crates/picogk/native/linux-x64` / `crates/picogk/native/linux-arm64`，或安装到系统 linker 搜索路径；如仅需跑 lint/doc，可设置 `PICOGK_NO_NATIVE=1` 跳过原生链接
 - 线程安全/回调契约仍需明确：回调桥接依赖“native 同步回调”的硬假设（见 `doc/SAFETY.md`）
 
 ---
