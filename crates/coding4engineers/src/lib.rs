@@ -2,6 +2,7 @@
 //!
 //! The original C# examples live in the upstream repository and are CC0-licensed.
 
+pub mod chapter02;
 pub mod chapter08;
 pub mod chapter10;
 pub mod chapter11;

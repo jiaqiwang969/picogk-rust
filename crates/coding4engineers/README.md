@@ -16,6 +16,9 @@ This crate ports the example code to Rust on top of this monorepo:
 ```bash
 cd PicoGK
 
+# Chapter 02: TeslaRoadster (basic state + Default; prints to stdout)
+cargo run -p coding4engineers --example chapter_02_tesla_roadster
+
 # Chapter 08: Random lattice + intersect with sphere (headless STL/VDB export)
 cargo run -p coding4engineers --example chapter_08_random_lattice -- --no-viewer --voxel-size 0.5 --seed 1 --steps 100
 
