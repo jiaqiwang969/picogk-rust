@@ -25,3 +25,4 @@
 - 第 15 章（节选）：ShowBoxesInCircles（CreateWorld / 面向目标点的世界矩阵）→ `chapter_15_boxes_in_circles_world_matrix.md`
 - 第 16 章（节选）：QuadSubdivision（四边形细分 + 高斯调制）→ `chapter_16_quad_subdivision_gauss.md`
 - 第 16 章（节选）：QuadSubdivision（RunSimple：四边形细分 + 网格点标记）→ `chapter_16_quad_subdivision_simple.md`
+- 第 16 章（节选）：QuadSubdivision（RunImage：用图像调制网格高度）→ `chapter_16_quad_subdivision_image.md`

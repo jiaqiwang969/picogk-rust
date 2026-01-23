@@ -6,7 +6,7 @@
 // The upstream example code is released under CC0 (public domain dedication).
 
 use nalgebra::Vector3;
-use picogk::{Mesh, Result};
+use picogk::{Image, ImageGrayScale, Mesh, Result};
 
 #[derive(Debug, Clone)]
 pub struct VecGrid3 {
@@ -127,6 +127,65 @@ pub fn add_grid_quads_to_mesh(
     }
 }
 
+pub fn modulate_with_image(
+    grid: &mut VecGrid3,
+    img: &dyn Image,
+    normal: Vector3<f32>,
+    amplitude_mm: f32,
+) {
+    let n_x = grid.size_x;
+    let n_y = grid.size_y;
+
+    // Intentionally do not modulate edges (C# behavior).
+    for x in 1..(n_x - 1) {
+        for y in 1..(n_y - 1) {
+            // Note: the original example flips TX (1 - tx) when sampling the image.
+            let tx = 1.0 - (x as f32 / (n_x - 1) as f32);
+            let ty = y as f32 / (n_y - 1) as f32;
+
+            let ix = ((img.width() as f32 * tx) + 0.5) as i32;
+            let iy = ((img.height() as f32 * ty) + 0.5) as i32;
+            let ix = ix.clamp(0, img.width().saturating_sub(1) as i32) as usize;
+            let iy = iy.clamp(0, img.height().saturating_sub(1) as i32) as usize;
+
+            *grid.get_mut(x, y) += normal * img.f_value(ix, iy) * amplitude_mm;
+        }
+    }
+}
+
+pub fn generate_mandelbrot_gray(width: usize, height: usize, max_iter: u32) -> ImageGrayScale {
+    let mut img = ImageGrayScale::new(width, height);
+    if width == 0 || height == 0 || max_iter == 0 {
+        return img;
+    }
+
+    let w1 = (width - 1).max(1) as f32;
+    let h1 = (height - 1).max(1) as f32;
+
+    for y in 0..height {
+        let cy = -1.5 + (y as f32 / h1) * 3.0;
+        for x in 0..width {
+            let cx = -2.0 + (x as f32 / w1) * 3.0;
+
+            let mut zx = 0.0f32;
+            let mut zy = 0.0f32;
+            let mut it: u32 = 0;
+
+            while it < max_iter && (zx * zx + zy * zy) <= 4.0 {
+                let xt = zx * zx - zy * zy + cx;
+                let yt = 2.0 * zx * zy + cy;
+                zx = xt;
+                zy = yt;
+                it += 1;
+            }
+
+            img.set_value(x, y, it as f32 / max_iter as f32);
+        }
+    }
+
+    img
+}
+
 pub struct QuadSubdivisionGauss {
     pub quad: [Vector3<f32>; 4],
     pub normal: Vector3<f32>,
@@ -206,6 +265,60 @@ pub fn build_quad_subdivision_simple(
 
     Ok(QuadSubdivisionSimple {
         quad,
+        grid,
+        base_mesh,
+        subdiv_mesh,
+    })
+}
+
+pub struct QuadSubdivisionImage {
+    pub quad: [Vector3<f32>; 4],
+    pub normal: Vector3<f32>,
+    pub image: ImageGrayScale,
+    pub grid: VecGrid3,
+    pub base_mesh: Mesh,
+    pub subdiv_mesh: Mesh,
+}
+
+/// Port of `QuadSubdivision.RunImage()`, adapted to be self-contained:
+/// we generate a deterministic grayscale image (Mandelbrot) instead of loading `Fractal.tga`.
+pub fn build_quad_subdivision_image(width: usize, height: usize) -> Result<QuadSubdivisionImage> {
+    if width < 2 || height < 2 {
+        return Err(picogk::Error::InvalidParameter(
+            "image width/height must be >= 2".into(),
+        ));
+    }
+
+    let quad = [
+        Vector3::new(-50.0, -50.0, 0.0), // bottom-left
+        Vector3::new(50.0, -50.0, 0.0),  // bottom-right
+        Vector3::new(50.0, 50.0, 0.0),   // top-right
+        Vector3::new(-50.0, 50.0, 0.0),  // top-left
+    ];
+
+    let mut base_mesh = Mesh::new()?;
+    base_mesh.add_quad_vertices(quad[0], quad[1], quad[2], quad[3], false);
+
+    let normal = (quad[1] - quad[0]).cross(&(quad[2] - quad[0]));
+    let normal = if normal.norm() > 1e-6 {
+        normal.normalize()
+    } else {
+        Vector3::new(0.0, 0.0, 1.0)
+    };
+
+    let image = generate_mandelbrot_gray(width, height, 64);
+
+    let mut grid = subdivide_quad(width, height, quad[0], quad[1], quad[2], quad[3]);
+    modulate_with_image(&mut grid, &image, normal, 8.0);
+
+    let mut subdiv_mesh = Mesh::new()?;
+    let vertex_indices = store_grid_vertices(&mut subdiv_mesh, &grid);
+    add_grid_quads_to_mesh(&mut subdiv_mesh, &vertex_indices, grid.size_x, grid.size_y);
+
+    Ok(QuadSubdivisionImage {
+        quad,
+        normal,
+        image,
         grid,
         base_mesh,
         subdiv_mesh,
