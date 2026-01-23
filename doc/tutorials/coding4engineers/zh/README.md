@@ -14,3 +14,4 @@
 
 - 第 10 章：Fixtures（夹具建模）→ `chapter_10_fixtures.md`
 - 第 11 章：Fixture Maker（带安装孔的夹具）→ `chapter_11_fixture_maker.md`
+- 第 12 章：Fixture Maker（公差与小特征处理）→ `chapter_12_fixture_maker_tolerance_small_features.md`
