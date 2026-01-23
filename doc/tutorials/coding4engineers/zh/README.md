@@ -13,4 +13,4 @@
 ## 已完成章节
 
 - 第 10 章：Fixtures（夹具建模）→ `chapter_10_fixtures.md`
-
+- 第 11 章：Fixture Maker（带安装孔的夹具）→ `chapter_11_fixture_maker.md`
