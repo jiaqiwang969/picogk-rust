@@ -20,3 +20,4 @@
 - 第 14 章（节选）：Manifold（ProjectZSlice + 法兰 + Trim）→ `chapter_14_manifold_projectzslice_flange_trim.md`
 - 第 14 章（节选）：LatticePainting（用体素步长“画”一条曲线）→ `chapter_14_lattice_painting_voxel_step_curve.md`
 - 第 15 章（节选）：BoxShape（手写 Mesh + PolyLine 辅助线）→ `chapter_15_boxshape_mesh_polyline.md`
+- 第 15 章（节选）：BoxPyramid（手工加三角面：从“开口盒”到“金字塔顶”）→ `chapter_15_boxpyramid_addtriangles.md`
