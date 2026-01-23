@@ -25,10 +25,14 @@ cargo run -p coding4engineers --example chapter_11_fixture_maker -- --no-viewer 
 # Chapter 12: Fixture Maker (tolerance + small-feature elimination; headless STL export)
 cargo run -p coding4engineers --example chapter_12_fixture_maker -- --no-viewer --voxel-size 0.5
 
+# Chapter 13: MakeBeams (lattice -> voxels -> pipe; headless STL export)
+cargo run -p coding4engineers --example chapter_13_make_beams -- --no-viewer --voxel-size 0.5
+
 # Optional Viewer preview (auto-close after a short delay)
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_10_fixtures -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_11_fixture_maker -- --voxel-size 0.5
 SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_12_fixture_maker -- --voxel-size 0.5
+SHAPE_KERNEL_VIEWER_WAIT_SECS=0.2 cargo run -p coding4engineers --example chapter_13_make_beams -- --voxel-size 0.5
 ```
 
 Outputs are written under `PicoGK/output/coding4engineers/`.
